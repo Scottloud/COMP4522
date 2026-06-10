@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Event Registration Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900">
+    <!-- Page header with high-level counts for each core table. -->
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">Customer Events Reservations</p>
+          <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">Event Registration Manager</h1>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-sm text-slate-500">Events</p>
+            <p id="eventCount" class="mt-1 text-2xl font-bold text-slate-950">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-sm text-slate-500">Customers</p>
+            <p id="customerCount" class="mt-1 text-2xl font-bold text-slate-950">0</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-sm text-slate-500">Bookings</p>
+            <p id="bookingCount" class="mt-1 text-2xl font-bold text-slate-950">0</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <!-- Short project note explaining what this prototype supports. -->
+      <section class="mb-6 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+        <h2 class="font-semibold text-indigo-950">Prototype Notes</h2>
+        <p class="mt-1 text-sm leading-6 text-indigo-900">
+          This UI supports creating new events, customers, and bookings; editing existing rows; and deleting rows with a
+          confirmation prompt. Events use event type, venue, dates, and venue seat capacity. Bookings reserve seats on a
+          first-come-first-serve basis.
+        </p>
+      </section>
+
+      <!-- Tabs switch between the Events, Customers, and Bookings sections. -->
+      <nav class="mb-6 flex flex-wrap gap-2" aria-label="Manager sections">
+        <button class="tab-button rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm" data-tab="events">
+          Events
+        </button>
+        <button class="tab-button rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200" data-tab="customers">
+          Customers
+        </button>
+        <button class="tab-button rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200" data-tab="bookings">
+          Bookings
+        </button>
+      </nav>
+
+      <!-- Events section: create/update events and view venue capacity. -->
+      <section id="eventsPanel" class="tab-panel grid gap-6 lg:grid-cols-[420px_1fr]">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-950">Add or Update Event</h2>
+              <p class="mt-1 text-sm text-slate-500">Core table: Events</p>
+            </div>
+            <button id="newEventFormButton" class="rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100" type="button">
+              New Event
+            </button>
+          </div>
+
+          <form id="eventForm" class="space-y-4">
+            <input type="hidden" id="eventId" />
+
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Event name</span>
+              <input id="eventName" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="Calgary Tech Expo" />
+            </label>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Event type</span>
+                <select id="eventType" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+                  <option value="Religious">Religious</option>
+                  <option value="Music">Music</option>
+                  <option value="Stand-up Comedy">Stand-up Comedy</option>
+                  <option value="Conference">Conference</option>
+                  <option value="Workshop">Workshop</option>
+                  <option value="Networking">Networking</option>
+                </select>
+              </label>
+
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Venue</span>
+                <select id="eventVenue" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+                  <option value="1">Grand Hall - 250 seats</option>
+                  <option value="2">City Theatre - 180 seats</option>
+                  <option value="3">Expo Centre - 500 seats</option>
+                  <option value="4">Community Room - 60 seats</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Start date</span>
+                <input id="eventStart" required type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+              </label>
+
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">End date</span>
+                <input id="eventEnd" required type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="submit" id="eventSubmit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                Add Event
+              </button>
+              <button type="button" id="clearEventForm" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
+                Clear
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-950">Events</h2>
+              <p class="mt-1 text-sm text-slate-500">Select edit to load a row into the form.</p>
+            </div>
+            <button id="newEventButton" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700" type="button">
+              Add New Event
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">Name</th>
+                  <th class="px-5 py-3">Type</th>
+                  <th class="px-5 py-3">Venue</th>
+                  <th class="px-5 py-3">Available</th>
+                  <th class="px-5 py-3">Dates</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Customers section: create/update customers and payment details. -->
+      <section id="customersPanel" class="tab-panel hidden grid gap-6 lg:grid-cols-[420px_1fr]">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-950">Add or Update Customer</h2>
+              <p class="mt-1 text-sm text-slate-500">Core table: Customers</p>
+            </div>
+            <button id="newCustomerFormButton" class="rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100" type="button">
+              New Customer
+            </button>
+          </div>
+
+          <form id="customerForm" class="space-y-4">
+            <input type="hidden" id="customerId" />
+
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Customer name</span>
+              <input id="customerName" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="John Smith" />
+            </label>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Phone</span>
+                <input id="customerPhone" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="403-555-0123" />
+              </label>
+
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Email</span>
+                <input id="customerEmail" required type="email" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="johnsmith@example.com" />
+              </label>
+            </div>
+
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Address</span>
+              <input id="customerAddress" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="123 River Road" />
+            </label>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Payment method</span>
+                <select id="customerPaymentMethod" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Debit Card">Debit Card</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cash">Cash</option>
+                </select>
+              </label>
+
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Payment details</span>
+                <input id="customerPaymentDetails" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" placeholder="Visa ending 4242" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="submit" id="customerSubmit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                Add Customer
+              </button>
+              <button type="button" id="clearCustomerForm" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
+                Clear
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-950">Customers</h2>
+              <p class="mt-1 text-sm text-slate-500">Customer rows can be edited or deleted before backend wiring.</p>
+            </div>
+            <button id="newCustomerButton" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700" type="button">
+              Add New Customer
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">Name</th>
+                  <th class="px-5 py-3">Contact</th>
+                  <th class="px-5 py-3">Payment</th>
+                  <th class="px-5 py-3">Address</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customersTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bookings section: reserve seats for a customer at an event. -->
+      <section id="bookingsPanel" class="tab-panel hidden grid gap-6 lg:grid-cols-[420px_1fr]">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-950">Add or Update Booking</h2>
+              <p class="mt-1 text-sm text-slate-500">Related table: Customer_Bookings</p>
+            </div>
+            <button id="newBookingFormButton" class="rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100" type="button">
+              New Booking
+            </button>
+          </div>
+
+          <form id="bookingForm" class="space-y-4">
+            <input type="hidden" id="bookingId" />
+
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Event</span>
+              <select id="bookingEvent" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"></select>
+            </label>
+
+            <label class="block">
+              <span class="text-sm font-medium text-slate-700">Customer</span>
+              <select id="bookingCustomer" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"></select>
+            </label>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Booking date</span>
+                <input id="bookingDate" required type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+              </label>
+
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Start time</span>
+                <input id="bookingTime" required type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+                <span class="mt-1 block text-xs text-slate-500">Use the event start time, such as 09:00.</span>
+              </label>
+
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Seats</span>
+                <input id="bookingSeatCount" required type="number" min="1" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+              </label>
+            </div>
+            <p id="bookingCapacityHint" class="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-600">
+              Choose an event to see remaining seat capacity.
+            </p>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="submit" id="bookingSubmit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                Add Booking
+              </button>
+              <button type="button" id="clearBookingForm" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
+                Clear
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-950">Bookings</h2>
+              <p class="mt-1 text-sm text-slate-500">Bookings connect one customer to one event.</p>
+            </div>
+            <button id="newBookingButton" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+              Add New Booking
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">Event</th>
+                  <th class="px-5 py-3">Customer</th>
+                  <th class="px-5 py-3">Date / Time</th>
+                  <th class="px-5 py-3">Seats</th>
+                  <th class="px-5 py-3">Queue</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Shared confirmation modal used before deleting any record. -->
+    <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <h2 class="text-lg font-bold text-slate-950">Confirm Delete</h2>
+        <p id="confirmMessage" class="mt-2 text-sm leading-6 text-slate-600">Are you sure you want to delete this record?</p>
+        <div class="mt-6 flex justify-end gap-3">
+          <button id="cancelDelete" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
+            Cancel
+          </button>
+          <button id="confirmDelete" class="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script order matters: state and utilities load before section modules and app startup. -->
+    <script src="assets/js/state.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/events.js"></script>
+    <script src="assets/js/customers.js"></script>
+    <script src="assets/js/bookings.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>
