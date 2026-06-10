@@ -1,4 +1,13 @@
 // Customer UI: renders the customer table and handles add, edit, and update actions.
+function renderPaymentMethodOptions() {
+  document.getElementById("customerPaymentMethod").innerHTML = state.paymentMethods
+    .map(
+      (method) =>
+        `<option value="${escapeHtml(method.code)}">${escapeHtml(method.description)}</option>`
+    )
+    .join("");
+}
+
 function renderCustomers() {
   const table = document.getElementById("customersTable");
 
@@ -17,7 +26,7 @@ function renderCustomers() {
             <div class="text-slate-500">${escapeHtml(customer.email)}</div>
           </td>
           <td class="px-5 py-4 text-slate-600">
-            <div>${escapeHtml(customer.paymentMethod)}</div>
+            <div>${escapeHtml(getPaymentMethodDescription(customer.paymentMethod))}</div>
             <div class="text-slate-500">${escapeHtml(customer.paymentDetails)}</div>
           </td>
           <td class="px-5 py-4 text-slate-600">${escapeHtml(customer.address)}</td>
@@ -90,12 +99,14 @@ async function saveCustomer(formEvent) {
 
 function setupCustomersUI() {
   // Attach all customer-section listeners once during app startup.
+  renderPaymentMethodOptions();
   document.getElementById("customerForm").addEventListener("submit", saveCustomer);
   document.getElementById("clearCustomerForm").addEventListener("click", clearCustomerForm);
   document.getElementById("newCustomerButton").addEventListener("click", startNewCustomer);
   document.getElementById("newCustomerFormButton").addEventListener("click", startNewCustomer);
 }
 
+globalThis.renderPaymentMethodOptions = renderPaymentMethodOptions;
 globalThis.renderCustomers = renderCustomers;
 globalThis.clearCustomerForm = clearCustomerForm;
 globalThis.startNewCustomer = startNewCustomer;

@@ -89,7 +89,7 @@ function renderBookings() {
           <td class="px-5 py-4 text-slate-600">${escapeHtml(customer?.name || "Deleted customer")}</td>
           <td class="px-5 py-4 text-slate-600">${formatDateTime(booking.dateTime)}</td>
           <td class="px-5 py-4 text-slate-600">${booking.seats}</td>
-          <td class="px-5 py-4 text-slate-600">#${booking.createdAt}</td>
+          <td class="px-5 py-4 text-slate-600">#${booking.id}</td>
           <td class="px-5 py-4 text-right">
             <button class="mr-2 font-semibold text-indigo-600 hover:text-indigo-800" data-action="edit-booking" data-id="${booking.id}">Edit</button>
             <button class="font-semibold text-red-600 hover:text-red-800" data-action="delete-booking" data-id="${booking.id}">Delete</button>

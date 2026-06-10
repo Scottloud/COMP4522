@@ -1,7 +1,10 @@
 // Event UI: renders event dropdowns/table and handles add, edit, and update actions.
 function renderEventTypeOptions() {
   document.getElementById("eventType").innerHTML = state.eventTypes
-    .map((type) => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`)
+    .map(
+      (type) =>
+        `<option value="${escapeHtml(type.code)}">${escapeHtml(type.description)}</option>`
+    )
     .join("");
 }
 
@@ -31,7 +34,7 @@ function renderEvents() {
       return `
         <tr class="hover:bg-slate-50">
           <td class="px-5 py-4 font-medium text-slate-950">${escapeHtml(event.name)}</td>
-          <td class="px-5 py-4 text-slate-600">${escapeHtml(event.type)}</td>
+          <td class="px-5 py-4 text-slate-600">${escapeHtml(getEventTypeDescription(event.type))}</td>
           <td class="px-5 py-4 text-slate-600">
             <div>${escapeHtml(venue?.name || "Venue not found")}</div>
             <div class="text-slate-500">${venue?.seatCapacity || 0} total seats</div>
@@ -123,6 +126,8 @@ function setupEventsUI() {
   document.getElementById("newEventFormButton").addEventListener("click", startNewEvent);
 }
 
+globalThis.renderEventTypeOptions = renderEventTypeOptions;
+globalThis.renderVenueOptions = renderVenueOptions;
 globalThis.renderEvents = renderEvents;
 globalThis.clearEventForm = clearEventForm;
 globalThis.startNewEvent = startNewEvent;

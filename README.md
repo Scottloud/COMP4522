@@ -42,7 +42,13 @@ Each venue has a fixed seat capacity. Bookings are displayed in the order they w
 
 ## Backend Connection
 
-The main UI currently uses in-memory browser data. To connect it to a shared backend, set `useBackend` to `true` in `public/assets/js/api.js` and implement the API endpoints.
+The main UI loads and saves data through Next.js API routes backed by Supabase. Configure `.env.local` with your Supabase project URL and publishable key, then run `npm run dev`.
+
+Database tables used:
+
+- `events`, `venues`, `ref_event_types`
+- `customers`, `ref_payment_methods`
+- `customer_bookings`, `booking_payments`
 
 ## Scripts
 

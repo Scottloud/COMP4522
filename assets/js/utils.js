@@ -66,6 +66,14 @@ function getAvailableSeats(eventId, ignoredBookingId = null) {
   return venue.seatCapacity - getBookedSeats(eventId, ignoredBookingId);
 }
 
+function getEventTypeDescription(code) {
+  return state.eventTypes.find((type) => type.code === code)?.description ?? code;
+}
+
+function getPaymentMethodDescription(code) {
+  return state.paymentMethods.find((method) => method.code === code)?.description ?? code;
+}
+
 function renderCounts() {
   document.getElementById("eventCount").textContent = state.events.length;
   document.getElementById("customerCount").textContent = state.customers.length;
@@ -81,4 +89,6 @@ globalThis.findCustomer = findCustomer;
 globalThis.findVenue = findVenue;
 globalThis.getBookedSeats = getBookedSeats;
 globalThis.getAvailableSeats = getAvailableSeats;
+globalThis.getEventTypeDescription = getEventTypeDescription;
+globalThis.getPaymentMethodDescription = getPaymentMethodDescription;
 globalThis.renderCounts = renderCounts;

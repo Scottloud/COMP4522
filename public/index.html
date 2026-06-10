@@ -72,24 +72,12 @@
             <div class="grid gap-4 sm:grid-cols-2">
               <label class="block">
                 <span class="text-sm font-medium text-slate-700">Event type</span>
-                <select id="eventType" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
-                  <option value="Religious">Religious</option>
-                  <option value="Music">Music</option>
-                  <option value="Stand-up Comedy">Stand-up Comedy</option>
-                  <option value="Conference">Conference</option>
-                  <option value="Workshop">Workshop</option>
-                  <option value="Networking">Networking</option>
-                </select>
+                <select id="eventType" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"></select>
               </label>
 
               <label class="block">
                 <span class="text-sm font-medium text-slate-700">Venue</span>
-                <select id="eventVenue" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
-                  <option value="1">Grand Hall - 250 seats</option>
-                  <option value="2">City Theatre - 180 seats</option>
-                  <option value="3">Expo Centre - 500 seats</option>
-                  <option value="4">Community Room - 60 seats</option>
-                </select>
+                <select id="eventVenue" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"></select>
               </label>
             </div>
 
@@ -185,12 +173,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
               <label class="block">
                 <span class="text-sm font-medium text-slate-700">Payment method</span>
-                <select id="customerPaymentMethod" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">
-                  <option value="Credit Card">Credit Card</option>
-                  <option value="Debit Card">Debit Card</option>
-                  <option value="Bank Transfer">Bank Transfer</option>
-                  <option value="Cash">Cash</option>
-                </select>
+                <select id="customerPaymentMethod" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"></select>
               </label>
 
               <label class="block">
@@ -214,7 +197,7 @@
           <div class="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 class="text-xl font-bold text-slate-950">Customers</h2>
-              <p class="mt-1 text-sm text-slate-500">Customer rows can be edited or deleted before backend wiring.</p>
+              <p class="mt-1 text-sm text-slate-500">Customer rows are loaded from Supabase.</p>
             </div>
             <button id="newCustomerButton" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700" type="button">
               Add New Customer

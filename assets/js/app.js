@@ -18,6 +18,9 @@ function setActiveTab(tabName) {
 function renderAll() {
   // Refresh all visible counts, dropdowns, tables, and booking hints after data changes.
   renderCounts();
+  renderEventTypeOptions();
+  renderVenueOptions();
+  renderPaymentMethodOptions();
   renderEventOptions();
   renderCustomerOptions();
   renderEvents();

@@ -1,14 +1,14 @@
-// Central data access layer.
-// Set useBackend to true when the SQL API endpoints are ready.
+// Central data access layer backed by Supabase through Next.js API routes.
 const apiConfig = {
-  useBackend: false,
-  baseUrl: "http://localhost:3000/api",
+  useBackend: true,
+  baseUrl: "/api",
   endpoints: {
     events: "/events",
     customers: "/customers",
     bookings: "/bookings",
     venues: "/venues",
     eventTypes: "/event-types",
+    paymentMethods: "/payment-methods",
   },
 };
 
@@ -19,7 +19,6 @@ function buildUrl(tableName, id = null) {
 }
 
 async function requestFromBackend(method, tableName, id = null, body = null) {
-  // All future backend requests go through this one function.
   const response = await fetch(buildUrl(tableName, id), {
     method,
     headers: {
@@ -29,7 +28,18 @@ async function requestFromBackend(method, tableName, id = null, body = null) {
   });
 
   if (!response.ok) {
-    throw new Error(`Backend request failed: ${response.status} ${response.statusText}`);
+    let message = `Backend request failed: ${response.status} ${response.statusText}`;
+
+    try {
+      const errorBody = await response.json();
+      if (errorBody.error) {
+        message = errorBody.error;
+      }
+    } catch {
+      // Keep the default message when the response is not JSON.
+    }
+
+    throw new Error(message);
   }
 
   if (response.status === 204) {
@@ -40,17 +50,17 @@ async function requestFromBackend(method, tableName, id = null, body = null) {
 }
 
 async function loadInitialData() {
-  // With local sample data, state.js already has everything loaded.
   if (!apiConfig.useBackend) {
     return;
   }
 
-  const [events, customers, bookings, venues, eventTypes] = await Promise.all([
+  const [events, customers, bookings, venues, eventTypes, paymentMethods] = await Promise.all([
     requestFromBackend("GET", "events"),
     requestFromBackend("GET", "customers"),
     requestFromBackend("GET", "bookings"),
     requestFromBackend("GET", "venues"),
     requestFromBackend("GET", "eventTypes"),
+    requestFromBackend("GET", "paymentMethods"),
   ]);
 
   state.events = events;
@@ -58,16 +68,12 @@ async function loadInitialData() {
   state.bookings = bookings;
   state.venues = venues;
   state.eventTypes = eventTypes;
+  state.paymentMethods = paymentMethods;
 }
 
 async function createRecord(tableName, payload) {
-  // Backend mode sends the payload to the API; local mode updates the in-memory array.
   if (apiConfig.useBackend) {
     const createdRecord = await requestFromBackend("POST", tableName, null, payload);
-    if (tableName === "bookings" && !createdRecord.createdAt) {
-      createdRecord.createdAt = state.nextBookingOrder++;
-    }
-
     state[tableName].push(createdRecord);
     return createdRecord;
   }
@@ -77,22 +83,13 @@ async function createRecord(tableName, payload) {
     id: getNextId(state[tableName]),
   };
 
-  if (tableName === "bookings") {
-    createdRecord.createdAt = state.nextBookingOrder++;
-  }
-
   state[tableName].push(createdRecord);
   return createdRecord;
 }
 
 async function updateRecord(tableName, id, payload) {
   if (apiConfig.useBackend) {
-    const existingRecord = state[tableName].find((record) => record.id === Number(id));
-    const updatedRecord = {
-      ...existingRecord,
-      ...(await requestFromBackend("PUT", tableName, id, payload)),
-    };
-
+    const updatedRecord = await requestFromBackend("PUT", tableName, id, payload);
     state[tableName] = state[tableName].map((record) =>
       record.id === Number(id) ? updatedRecord : record
     );
@@ -120,12 +117,10 @@ async function deleteRecord(tableName, id) {
   state[tableName] = state[tableName].filter((record) => record.id !== Number(id));
 
   if (tableName === "events") {
-    // Removing an event also removes its bookings in this prototype.
     state.bookings = state.bookings.filter((booking) => booking.eventId !== Number(id));
   }
 
   if (tableName === "customers") {
-    // Removing a customer also removes their bookings in this prototype.
     state.bookings = state.bookings.filter((booking) => booking.customerId !== Number(id));
   }
 }
